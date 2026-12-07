@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Dashboard</title>
+<style>
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0}
+  body{background:#eef0f3;color:#1d1f23;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh;padding:32px 16px 40px}
+  header{max-width:1000px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+  h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+  #status{color:#6b7078;font-size:13px}
+  .grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:720px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border-radius:24px;padding:24px 26px 22px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(20,24,30,.05);display:flex;flex-direction:column;gap:18px}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .title{font-size:16px;font-weight:500;color:#1d1f23}
+  .arrow{width:40px;height:40px;border-radius:50%;border:0;background:#f1f2f4;display:grid;place-items:center;cursor:pointer;color:#1d1f23;padding:0;flex:none}
+  .arrow:hover{background:#e6e8eb}
+  .arrow svg{width:16px;height:16px}
+  .body{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+  .figure{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .num{display:flex;align-items:center;gap:6px;font-size:44px;font-weight:500;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+  .unit{font-size:16px;font-weight:500;color:#6b7078;letter-spacing:0}
+  .delta{font-size:20px;line-height:1}
+  .delta.up{color:#2fa865}
+  .delta.down{color:#e5484d}
+  .delta.neutral{color:#9aa0a8}
+  .sub{font-size:13px;color:#6b7078;font-variant-numeric:tabular-nums}
+  .chart{width:46%;min-width:120px;max-width:260px;height:96px;flex:none}
+  .dgrid{display:grid;width:100%;height:100%;gap:3px}
+  .dot{display:block;width:100%;height:100%;border-radius:50%;background:#e4e7eb;min-width:0;min-height:0}
+  .axis{display:flex;justify-content:space-between;font-size:11px;color:#9aa0a8;margin-top:6px}
+  .fuel{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#6b7078;font-variant-numeric:tabular-nums}
+  .fuel b{color:#1d1f23;font-weight:500}
+  .foot{font-size:12px;color:#9aa0a8}
+  .credit{max-width:1000px;margin:22px auto 0;font-size:12px;color:#9aa0a8}
+  .credit a{color:inherit}
+  .c-teal{--c:#2bb3a8}.c-green{--c:#3fbf7f}.c-violet{--c:#8f7cf0}.c-gold{--c:#f2b33d}
+  @media (max-width:480px){.num{font-size:36px}.chart{width:42%}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grid Dashboard</h1>
+  <div id="status">Loading…</div>
+</header>
+
+<main class="grid">
+  <section class="card c-teal" id="card-live">
+    <div class="top"><span class="title">Right now</span><button class="arrow" aria-label="About this card" title="Current half-hour generation mix from the National Grid">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L12 4M6 4h6v6"/></svg></button></div>
+    <div class="body">
+      <div class="figure">
+        <div class="num"><span data-f="value">–</span><span class="unit">low-carbon</span><span class="delta neutral" data-f="arrow"></span></div>
+        <div class="sub" data-f="sub">Live</div>
+        <div class="fuel" data-f="fuel"></div>
+      </div>
+      <div class="chart" data-f="chart"></div>
+    </div>
+    <div class="foot" data-f="foot"></div>
+  </section>
+
+  <section class="card c-green" id="card-month">
+    <div class="top"><span class="title">Last month</span><button class="arrow" aria-label="About this card" title="Average low-carbon share for the previous calendar month, one dot per day">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L12 4M6 4h6v6"/></svg></button></div>
+    <div class="body">
+      <div class="figure">
+        <div class="num"><span data-f="value">–</span><span class="unit">average</span><span class="delta neutral" data-f="arrow"></span></div>
+        <div class="sub" data-f="sub"></div>
+      </div>
+      <div class="chart" data-f="chart"></div>
+    </div>
+    <div class="foot" data-f="foot"></div>
+  </section>
+
+  <section class="card c-violet" id="card-year">
+    <div class="top"><span class="title">Rolling 12 months</span><button class="arrow" aria-label="About this card" title="Average low-carbon share over the last 365 days, one dot per month">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L12 4M6 4h6v6"/></svg></button></div>
+    <div class="body">
+      <div class="figure">
+        <div class="num"><span data-f="value">–</span><span class="unit">average</span></div>
+        <div class="sub" data-f="sub"></div>
+      </div>
+      <div class="chart" data-f="chart"></div>
+    </div>
+    <div class="foot" data-f="foot"></div>
+  </section>
+
+  <section class="card c-gold" id="card-int">
+    <div class="top"><span class="title">Carbon intensity</span><button class="arrow" aria-label="About this card" title="Live carbon intensity of UK electricity, grams of CO2 per kWh. One dot per day for the last 30 days">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L12 4M6 4h6v6"/></svg></button></div>
+    <div class="body">
+      <div class="figure">
+        <div class="num"><span data-f="value">–</span><span class="unit">gCO₂/kWh</span><span class="delta neutral" data-f="arrow"></span></div>
+        <div class="sub" data-f="sub"></div>
+      </div>
+      <div class="chart" data-f="chart"></div>
+    </div>
+    <div class="foot" data-f="foot"></div>
+  </section>
+</main>
+
+<p class="credit">Data: <a href="https://carbonintensity.org.uk/">Carbon Intensity API</a> (NESO), CC BY 4.0.</p>
+
+<script>
+(function () {
+  'use strict';
+  var LIVE_GEN = 'https://api.carbonintensity.org.uk/generation';
+  var LIVE_INT = 'https://api.carbonintensity.org.uk/intensity';
+  var SUMMARY = 'data/summary.json';          // written daily by build_summary.py
+  var REFRESH_MS = 5 * 60 * 1000;
+  var LOW = ['wind', 'solar', 'nuclear', 'hydro', 'biomass'];
+  var FUELS = ['wind', 'solar', 'nuclear', 'hydro', 'biomass', 'imports', 'gas', 'coal', 'other'];
+  var ROWS = 10;
+  var DEMO_NOTE = '';
+
+  function $(root, key) { return root.querySelector('[data-f="' + key + '"]'); }
+  function getJSON(url) {
+    return new Promise(function (resolve) {
+      var x = new XMLHttpRequest();
+      x.open('GET', url, true);
+      x.timeout = 9000;
+      x.onload = function () {
+        try { resolve(x.status >= 200 && x.status < 300 ? JSON.parse(x.responseText) : null); }
+        catch (e) { resolve(null); }
+      };
+      x.onerror = x.ontimeout = function () { resolve(null); };
+      x.send();
+    });
+  }
+  function firstRow(j) {
+    if (!j || !j.data) return null;
+    return Array.isArray(j.data) ? j.data[0] : j.data;
+  }
+  function mixOf(row) {
+    var m = {};
+    ((row && row.generationmix) || []).forEach(function (f) { m[f.fuel] = +f.perc || 0; });
+    return m;
+  }
+  function lowOf(m) { return LOW.reduce(function (s, f) { return s + (m[f] || 0); }, 0); }
+  function mean(a) {
+    var v = a.filter(function (x) { return x != null && !isNaN(x); });
+    return v.length ? v.reduce(function (s, x) { return s + x; }, 0) / v.length : null;
+  }
+  function f1(x) { return x == null ? '–' : x.toFixed(1); }
+  function f0(x) { return x == null ? '–' : Math.round(x).toString(); }
+  function ymd(d) { return d.toISOString().slice(0, 10); }
+  function ym(d) { return d.toISOString().slice(0, 7); }
+  function hm(d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  // Delta arrow: up/down relative to a comparison value. goodIfDown flips the colour (for carbon intensity).
+  function setDelta(el, value, ref, goodIfDown, unit) {
+    el.className = 'delta';
+    if (value == null || ref == null) { el.className += ' neutral'; el.textContent = ''; return; }
+    var diff = value - ref;
+    var up = diff >= 0;
+    var good = goodIfDown ? !up : up;
+    el.className += good ? ' up' : ' down';
+    el.textContent = (up ? '▲' : '▼');
+    el.title = (up ? '+' : '') + diff.toFixed(1) + unit;
+  }
+
+  // Dot-matrix chart. values -> columns; lo/hi fix the scale.
+  function dots(host, values, lo, hi) {
+    host.innerHTML = '';
+    var n = values.length;
+    if (!n) return;
+    var g = document.createElement('div');
+    g.className = 'dgrid';
+    g.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+    g.style.gridTemplateRows = 'repeat(' + ROWS + ',1fr)';
+    var span = (hi - lo) || 1;
+    var levels = values.map(function (v) {
+      if (v == null) return 0;
+      var t = Math.max(0, Math.min(1, (v - lo) / span));
+      return 1 + Math.round(t * (ROWS - 1));
+    });
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < n; c++) {
+        var d = document.createElement('span');
+        d.className = 'dot';
+        if (ROWS - 1 - r < levels[c]) d.style.background = 'var(--c)';
+        g.appendChild(d);
+      }
+    }
+    host.appendChild(g);
+  }
+  function range(values) {
+    var v = values.filter(function (x) { return x != null; });
+    if (!v.length) return [0, 1];
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    var pad = (hi - lo) * 0.15 || 1;
+    return [lo - pad, hi + pad];
+  }
+
+  function demoDaily() {
+    var out = [], now = new Date();
+    for (var i = 364; i >= 0; i--) {
+      var d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1 - i));
+      var s = Math.sin(i * 0.21) * 6;
+      out.push({ date: ymd(d), low: 50 + s + Math.sin(i * 1.7) * 3, fossil: 38 - s, intensity: 150 - s * 6 + Math.sin(i) * 8 });
+    }
+    return out;
+  }
+  function demoLive() {
+    return { fuel: { wind: 14, solar: 6, nuclear: 13, hydro: 2, biomass: 5, imports: 9, gas: 38, coal: 0, other: 1 }, intensity: 148 };
+  }
+
+  function render(daily, live, summaryUpdated, isDemo) {
+    var now = new Date();
+    var prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+    var prevKey = ym(prev);
+    var lastMonth = daily.filter(function (d) { return d.date.slice(0, 7) === prevKey; });
+    var year = daily.slice(-365);
+    var last30 = daily.slice(-30);
+
+    var lmAvg = mean(lastMonth.map(function (d) { return d.low; }));
+    var yrAvg = mean(year.map(function (d) { return d.low; }));
+    var int30Avg = mean(last30.map(function (d) { return d.intensity; }));
+
+    // Card 1: right now
+    var card1 = document.getElementById('card-live');
+    var mix = live.mix, liveLow = mix ? lowOf(mix) : null;
+    $(card1, 'value').textContent = liveLow == null ? '–' : liveLow.toFixed(1) + '%';
+    setDelta($(card1, 'arrow'), liveLow, lmAvg, false, ' pts vs last month');
+    $(card1, 'sub').textContent = mix ? (liveLow.toFixed(1) + '% low-carbon, ' + (100 - liveLow).toFixed(1) + '% fossil and imports') : 'Live data unavailable';
+    if (mix) {
+      $(card1, 'fuel').innerHTML = FUELS.map(function (f) {
+        return '<span>' + f + ' <b>' + f0(mix[f] || 0) + '%</b></span>';
+      }).join('');
+      dots($(card1, 'chart'), FUELS.map(function (f) { return mix[f] || 0; }), 0, 50);
+    } else {
+      $(card1, 'fuel').innerHTML = '';
+      $(card1, 'chart').innerHTML = '';
+    }
+    $(card1, 'foot').textContent = (mix ? 'Live · ' + hm(new Date()) : '') + (isDemo ? ' · Demo data' : '');
+
+    // Card 2: last month
+    var card2 = document.getElementById('card-month');
+    $(card2, 'value').textContent = f1(lmAvg) + '%';
+    setDelta($(card2, 'arrow'), lmAvg, yrAvg, false, ' pts vs 12-month average');
+    $(card2, 'sub').textContent = lastMonth.length ? (lastMonth.length + ' days · ' + prev.toLocaleString('en-GB', { month: 'long', year: 'numeric' })) : 'No data for last month yet';
+    var lmVals = lastMonth.map(function (d) { return d.low; });
+    var r2 = range(lmVals);
+    dots($(card2, 'chart'), lmVals, r2[0], r2[1]);
+    $(card2, 'foot').textContent = 'Each dot is one day';
+
+    // Card 3: rolling 12 months, one dot per month
+    var card3 = document.getElementById('card-year');
+    $(card3, 'value').textContent = f1(yrAvg) + '%';
+    var byMonth = {};
+    year.forEach(function (d) {
+      var k = d.date.slice(0, 7);
+      (byMonth[k] = byMonth[k] || []).push(d.low);
+    });
+    var monthKeys = Object.keys(byMonth).sort();
+    var monthAvgs = monthKeys.map(function (k) { return mean(byMonth[k]); });
+    var r3 = range(monthAvgs);
+    dots($(card3, 'chart'), monthAvgs, r3[0], r3[1]);
+    var first = year.length ? year[0].date : '', last = year.length ? year[year.length - 1].date : '';
+    $(card3, 'sub').textContent = year.length ? (year.length + ' days · ' + first + ' to ' + last) : 'No data yet';
+    $(card3, 'foot').textContent = 'Each dot is one month';
+
+    // Card 4: carbon intensity
+    var card4 = document.getElementById('card-int');
+    var liveInt = live.intensity;
+    $(card4, 'value').textContent = liveInt == null ? '–' : Math.round(liveInt).toString();
+    setDelta($(card4, 'arrow'), liveInt, int30Avg, true, ' g vs 30-day average');
+    $(card4, 'sub').textContent = int30Avg == null ? 'No history yet' : ('30-day average ' + Math.round(int30Avg) + ' g · lower is cleaner');
+    var iv = last30.map(function (d) { return d.intensity; });
+    var r4 = range(iv);
+    dots($(card4, 'chart'), iv, r4[0], r4[1]);
+    $(card4, 'foot').textContent = 'Each dot is one day, last 30 days' + (summaryUpdated ? ' · history updated ' + summaryUpdated : '');
+
+    document.getElementById('status').textContent = isDemo
+      ? 'Demo data: the live feed or history file could not be reached'
+      : 'Updated ' + hm(new Date());
+  }
+
+  function refresh() {
+    Promise.all([getJSON(LIVE_GEN), getJSON(LIVE_INT), getJSON(SUMMARY)]).then(function (res) {
+      var genRow = firstRow(res[0]);
+      var intRow = firstRow(res[1]);
+      var summary = res[2];
+      var live = {
+        mix: genRow ? mixOf(genRow) : null,
+        intensity: intRow && intRow.intensity ? (intRow.intensity.actual != null ? intRow.intensity.actual : intRow.intensity.forecast) : null
+      };
+      var daily = summary && summary.daily && summary.daily.length ? summary.daily : null;
+      var isDemo = !daily;
+      if (isDemo) daily = demoDaily();
+      if (!live.mix) { var d = demoLive(); live.mix = d.fuel; live.intensity = live.intensity == null ? d.intensity : live.intensity; if (!genRow) isDemo = true; }
+      render(daily, live, summary && summary.updated ? summary.updated.slice(0, 10) : null, isDemo);
+    });
+  }
+  refresh();
+  setInterval(refresh, REFRESH_MS);
+})();
+</script>
+</body>
+</html>
