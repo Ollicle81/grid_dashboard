@@ -31,7 +31,7 @@
   .sub{font-size:13px;color:#6b7078;font-variant-numeric:tabular-nums}
   .chart{width:46%;min-width:120px;max-width:260px;height:auto;flex:none}
   .dgrid{display:grid;width:100%;height:96px;gap:3px}
-  .dot{display:block;width:100%;height:100%;border-radius:50%;background:#e4e7eb;min-width:0;min-height:0}
+  .dot{display:block;width:auto;height:100%;max-width:100%;aspect-ratio:1;justify-self:center;border-radius:50%;background:#e4e7eb;min-width:0;min-height:0}
   .axis{display:flex;justify-content:space-between;font-size:11px;color:#6b7078;margin-top:6px}
   .axis-grid{display:grid;gap:3px;font-size:9px;text-align:center;white-space:nowrap}
   .intro{max-width:1000px;margin:0 auto 22px;color:#4a4f57;font-size:15px}
@@ -58,14 +58,36 @@
     .num{font-size:40px}
     .axis-grid{font-size:10px}
   }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  .card{container-type:inline-size}
+  @container (max-width:520px){
+    .body{flex-direction:column;align-items:stretch;gap:18px}
+    .chart{width:100%;max-width:none;min-width:0}
+    .axis-grid{font-size:10px}
+  }
+  .live{display:inline-flex;align-items:center;gap:8px}
+  .led{width:9px;height:9px;border-radius:50%;background:#2fa865;flex:none;animation:ping 2s ease-out infinite}
+  .led.demo{background:#e5a23d;animation:none}
+  .led.busy{background:#2bb3a8;animation:blink .45s steps(2,jump-none) infinite}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,168,101,.55)}70%,100%{box-shadow:0 0 0 8px rgba(47,168,101,0)}}
+  @keyframes blink{0%{opacity:1}100%{opacity:.25}}
+  .next{max-width:1000px;margin:-10px auto 18px;height:2px;background:#dfe2e6;border-radius:2px;overflow:hidden}
+  #bar{display:block;height:100%;width:0;background:#2bb3a8;animation:fill 300s linear forwards}
+  @keyframes fill{to{width:100%}}
+  .dot.on{animation:rise .35s ease-out var(--d,0ms) both}
+  .dot.tw{animation:rise .35s ease-out var(--d,0ms) both,twinkle var(--t,3s) ease-in-out 1.2s infinite}
+  @keyframes rise{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.3}}
+  .num.flash{animation:flash .9s ease-out}
+  @keyframes flash{0%{opacity:.25;transform:translateY(4px)}100%{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <h1>Grid Dashboard</h1>
-  <div id="status">Loading…</div>
+  <div class="live"><i class="led busy" id="led"></i><span id="status">Loading…</span></div>
 </header>
+<div class="next" title="Time until the next live refresh"><i id="bar"></i></div>
 <p class="intro">How clean is Great Britain's electricity? Each card has a headline number and a dot chart. Taller columns of coloured dots mean a bigger value, and the labels under each chart say what every column is. There is a short key at the bottom of the page.</p>
 
 <main class="grid">
@@ -136,6 +158,7 @@
     <li><b>Scale:</b> the day and month charts zoom in on their own highest and lowest values rather than starting at zero. Read them for the shape of the trend, not for exact heights. The text under each chart gives the real highest and lowest figures.</li>
     <li><b>Arrows:</b> ▲ means higher than the comparison named next to it and ▼ means lower. Green is good news and red is bad news. For carbon intensity, lower is the good news.</li>
     <li><b>Carbon intensity</b> is the grams of CO₂ released to generate one kWh. Windy, sunny days push it down; days that lean on gas push it up.</li>
+    <li><b>Lights and animation:</b> the pulsing green light means the live feed is working. Amber means the page is showing demo numbers, and a fast blink means it is fetching. The thin bar under the title fills up to the next refresh. When data refreshes, the dots rise back in and a few on the "Right now" card twinkle.</li>
     <li><b>Freshness:</b> the live figures refresh every 5 minutes. The history is rebuilt once a day, so "last month" and the 12-month figures can be up to a day behind.</li>
   </ul>
 </section>
@@ -152,8 +175,19 @@
   var LOW = ['wind', 'solar', 'nuclear', 'hydro', 'biomass'];
   var FUELS = ['wind', 'solar', 'nuclear', 'hydro', 'biomass', 'imports', 'gas', 'coal', 'other'];
   var ROWS = 10;
+  var ANIM = true;   // animate every chart on first load; later only the live card
   var DEMO_NOTE = '';
 
+  function setVal(el, t) {
+    if (el.textContent !== t && el.textContent !== '\u2013') {
+      el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    }
+    el.textContent = t;
+  }
+  function restartBar() {
+    var b = document.getElementById('bar');
+    b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  }
   function $(root, key) { return root.querySelector('[data-f="' + key + '"]'); }
   function getJSON(url) {
     return new Promise(function (resolve) {
@@ -215,6 +249,7 @@
     g.className = 'dgrid';
     g.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
     g.style.gridTemplateRows = 'repeat(' + ROWS + ',1fr)';
+    var animate = opts.animate !== undefined ? opts.animate : ANIM;
     var span = (hi - lo) || 1;
     var levels = values.map(function (v) {
       if (v == null) return 0;
@@ -225,7 +260,17 @@
       for (var c = 0; c < n; c++) {
         var d = document.createElement('span');
         d.className = 'dot';
-        if (ROWS - 1 - r < levels[c]) d.style.background = opts.colors ? opts.colors[c] : 'var(--c)';
+        if (ROWS - 1 - r < levels[c]) {
+          d.style.background = opts.colors ? opts.colors[c] : 'var(--c)';
+          if (animate) {
+            d.className = 'dot on';
+            d.style.setProperty('--d', (c * 14 + (ROWS - 1 - r) * 20) + 'ms');
+            if (opts.twinkle && Math.random() < 0.2) {
+              d.className += ' tw';
+              d.style.setProperty('--t', (2.5 + Math.random() * 3).toFixed(1) + 's');
+            }
+          }
+        }
         g.appendChild(d);
       }
     }
@@ -295,7 +340,7 @@
     // Card 1: right now
     var card1 = document.getElementById('card-live');
     var mix = live.mix, liveLow = mix ? lowOf(mix) : null;
-    $(card1, 'value').textContent = liveLow == null ? '\u2013' : liveLow.toFixed(1) + '%';
+    setVal($(card1, 'value'), liveLow == null ? '\u2013' : liveLow.toFixed(1) + '%');
     setDelta($(card1, 'arrow'), liveLow, lmAvg, false, ' pts', $(card1, 'cmp'), "last month\u2019s average");
     $(card1, 'sub').textContent = mix ? ((100 - liveLow).toFixed(1) + '% is gas, coal, imports or other') : 'Live data unavailable';
     var scaleTop = 20;
@@ -306,6 +351,7 @@
       var fv = FUELS.map(function (f) { return mix[f] || 0; });
       scaleTop = Math.max(20, Math.ceil(Math.max.apply(null, fv) / 10) * 10);
       dots($(card1, 'chart'), fv, 0, scaleTop, {
+        animate: true, twinkle: true,
         labels: FUELS.map(function (f) { return SHORT[f]; }),
         colors: FUELS.map(function (f) { return LOW.indexOf(f) >= 0 ? '#2bb3a8' : '#8b929c'; })
       });
@@ -319,7 +365,7 @@
 
     // Card 2: last month
     var card2 = document.getElementById('card-month');
-    $(card2, 'value').textContent = f1(lmAvg) + '%';
+    setVal($(card2, 'value'), f1(lmAvg) + '%');
     setDelta($(card2, 'arrow'), lmAvg, yrAvg, false, ' pts', $(card2, 'cmp'), 'the 12-month average');
     $(card2, 'sub').textContent = lastMonth.length ? (prev.toLocaleString('en-GB', { month: 'long', year: 'numeric' }) + ' \u00B7 ' + lastMonth.length + ' days of data') : 'No data for last month yet';
     var lmVals = lastMonth.map(function (d) { return d.low; });
@@ -329,7 +375,7 @@
 
     // Card 3: rolling 12 months, one dot column per month
     var card3 = document.getElementById('card-year');
-    $(card3, 'value').textContent = f1(yrAvg) + '%';
+    setVal($(card3, 'value'), f1(yrAvg) + '%');
     var byMonth = {};
     year.forEach(function (d) {
       var k = d.date.slice(0, 7);
@@ -345,7 +391,7 @@
     // Card 4: carbon intensity
     var card4 = document.getElementById('card-int');
     var liveInt = live.intensity;
-    $(card4, 'value').textContent = liveInt == null ? '\u2013' : Math.round(liveInt).toString();
+    setVal($(card4, 'value'), liveInt == null ? '\u2013' : Math.round(liveInt).toString());
     setDelta($(card4, 'arrow'), liveInt, int30Avg, true, ' g', $(card4, 'cmp'), 'the 30-day average');
     $(card4, 'sub').textContent = int30Avg == null ? 'No history yet' : ('30-day average: ' + Math.round(int30Avg) + ' g \u00B7 lower is cleaner');
     var iv = last30.map(function (d) { return d.intensity; });
@@ -356,9 +402,13 @@
     document.getElementById('status').textContent = isDemo
       ? 'Demo data: the live feed or history file could not be reached'
       : 'Updated ' + hm(new Date());
+    document.getElementById('led').className = isDemo ? 'led demo' : 'led';
+    ANIM = false;
   }
 
   function refresh() {
+    document.getElementById('led').className = 'led busy';
+    restartBar();
     Promise.all([getJSON(LIVE_GEN), getJSON(LIVE_INT), getJSON(SUMMARY)]).then(function (res) {
       var genRow = firstRow(res[0]);
       var intRow = firstRow(res[1]);
