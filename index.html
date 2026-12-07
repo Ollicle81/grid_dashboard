@@ -7,6 +7,7 @@
 <style>
   *{box-sizing:border-box;min-width:0}
   html,body{margin:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{background:#eef0f3;color:#1d1f23;font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh;padding:32px 16px 40px}
   header{max-width:1000px;margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
   h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
@@ -21,8 +22,8 @@
   .arrow svg{width:16px;height:16px}
   .body{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
   .figure{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .num{display:flex;align-items:center;gap:6px;font-size:44px;font-weight:500;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-  .unit{font-size:16px;font-weight:500;color:#6b7078;letter-spacing:0}
+  .num{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:44px;font-weight:500;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+  .unit{white-space:nowrap;font-size:16px;font-weight:500;color:#6b7078;letter-spacing:0}
   .delta{font-size:20px;line-height:1}
   .delta.up{color:#2fa865}
   .delta.down{color:#e5484d}
@@ -50,7 +51,13 @@
   .credit{max-width:1000px;margin:22px auto 0;font-size:12px;color:#9aa0a8}
   .credit a{color:inherit}
   .c-teal{--c:#2bb3a8}.c-green{--c:#3fbf7f}.c-violet{--c:#8f7cf0}.c-gold{--c:#f2b33d}
-  @media (max-width:480px){.num{font-size:36px}.chart{width:42%}}
+  @media (max-width:600px){
+    .card{padding:22px 20px 20px}
+    .body{flex-direction:column;align-items:stretch;gap:18px}
+    .chart{width:100%;max-width:none;min-width:0}
+    .num{font-size:40px}
+    .axis-grid{font-size:10px}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
